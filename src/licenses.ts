@@ -234,7 +234,7 @@ function mountLicenses(): LicensesController {
   return controller;
 }
 
-/** The "Licenses and source" control every island screen carries. */
+/** The "Licenses and source" control the island's message screens carry. */
 export function licensesButton(): HTMLButtonElement {
   const button = el('button', 'cc-licenses', LICENSES_COPY.title);
   button.type = 'button';

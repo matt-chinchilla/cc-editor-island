@@ -19,3 +19,22 @@ describe('cleanDetail', () => {
     expect(cleanDetail('a \u2013 b \u2014 c')).not.toMatch(/[\u2013\u2014]/);
   });
 });
+
+describe('the "Licenses and source" control', () => {
+  // Owner 2026-11-30: not on the loading screen. The message screens (blocked,
+  // fatal, the page opened on its own) keep it.
+  const source = String(Object.values(import.meta.glob('./screens.ts', { query: '?raw', import: 'default', eager: true }))[0]);
+  const body = (name: string) => {
+    const from = source.indexOf(`function ${name}(`);
+    expect(from).toBeGreaterThan(0);
+    return source.slice(from, source.indexOf('\n}\n', from));
+  };
+
+  it('is not on the loading screen', () => {
+    expect(body('buildLoader')).not.toContain('licensesButton');
+  });
+
+  it('is on every message screen', () => {
+    expect(body('buildMessage')).toContain('card.append(licensesButton());');
+  });
+});

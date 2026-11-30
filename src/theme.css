@@ -72,13 +72,6 @@ html.cc-editor body {
   from { transform: translateX(-100%); }
   to { transform: translateX(280%); }
 }
-.cc-screen-loading .cc-licenses {
-  position: absolute;
-  bottom: 16px;
-  left: 0;
-  right: 0;
-  text-align: center;
-}
 
 /* ---------------------------------------------------------------- blocked, fatal, top level */
 .cc-card {

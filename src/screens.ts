@@ -6,9 +6,10 @@
 // sweeps again once the fill is complete (compile and engine start report no
 // progress, and a full static bar reads as stalled). No
 // progress sentence, no dialog (owner ruling R15).
-// Every screen carries the "Licenses and source" control: a button that opens
-// the licenses in place (src/licenses.ts), never a link that would navigate
-// the sandboxed frame away from the editor.
+// The message screens (blocked, fatal, the page opened on its own) carry the
+// "Licenses and source" control: a button that opens the licenses in place
+// (src/licenses.ts), never a link that would navigate the sandboxed frame away
+// from the editor. The loading screen carries none (owner 2026-11-30).
 import { LICENSES_COPY, licensesButton } from './licenses';
 
 export type ScreenKind = 'preflight' | 'loading' | 'blocked' | 'fatal' | 'toplevel';
@@ -83,7 +84,7 @@ function buildLoader(root: HTMLElement): void {
   fill = el('div', 'cc-bar-fill');
   bar.append(fill);
   status.append(mark(), bar);
-  root.append(status, licensesButton());
+  root.append(status);
 }
 
 function buildMessage(root: HTMLElement, kind: 'blocked' | 'fatal' | 'toplevel', detail?: string): void {

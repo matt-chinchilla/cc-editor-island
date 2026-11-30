@@ -140,6 +140,25 @@ test('top-level opens nothing', async ({ page, context }) => {
   await page.waitForLoadState('networkidle');
   expect(asked.some((u) => u.startsWith(`${ISLAND}/`))).toBe(true);
   expect(asked.filter((u) => /\/(kicad_editor\.(wasm|js)|wx\.js|wx-dom\.js)(\.gz)?(\?|$)/.test(new URL(u).pathname + new URL(u).search))).toEqual([]);
+
+  // "Licenses and source" opens in place on a message screen: the page never
+  // navigates, Escape closes it and focus comes back to the control.
+  const before = page.url();
+  const control = page.locator('button.cc-licenses');
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+  await control.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.cc-licenses-doc h1')).toHaveText('Licenses and source');
+  await expect(dialog.locator('script, style')).toHaveCount(0);
+  await expect(dialog.locator('.cc-licenses-action', { hasText: 'Close' })).toBeFocused();
+  await dialog.locator('a', { hasText: 'NOTICE.txt' }).click();
+  await expect(dialog.locator('.cc-licenses-text')).toBeVisible();
+  await dialog.locator('.cc-licenses-action', { hasText: 'Back to the licenses' }).click();
+  await expect(dialog.locator('.cc-licenses-doc h1')).toHaveText('Licenses and source');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(control).toBeFocused();
+  expect(page.url()).toBe(before);
 });
 
 test('the island answers with the snippet headers, and the worker script carries the CSP', async ({ page }) => {
@@ -404,43 +423,11 @@ test('the loader sweeps in day mode', async ({ page }) => {
   expect(await island.locator('.cc-bar-fill').evaluate((el) => getComputedStyle(el).animationName)).toBe('cc-sweep');
   await page.screenshot({ path: test.info().outputPath('loader-day.png') });
 
-  // "Licenses and source" opens in place: the frame never navigates, the loader
-  // keeps running under the overlay, Escape closes it and focus comes back.
-  const frameUrl = (): string | undefined => page.frames().find((f) => f.url().startsWith(`${ISLAND}/`))?.url();
-  const before = frameUrl();
-  expect(before).toBeDefined();
-  const control = island.locator('button.cc-licenses');
-  const dialog = island.locator('[role="dialog"][aria-modal="true"]');
-  await control.click();
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.cc-licenses-doc h1')).toHaveText('Licenses and source');
-  await expect(dialog.locator('script, style')).toHaveCount(0);
-  await expect(dialog.locator('.cc-licenses-action', { hasText: 'Close' })).toBeFocused();
-  expect(frameUrl()).toBe(before);
-  await dialog.locator('a', { hasText: 'NOTICE.txt' }).click();
-  await expect(dialog.locator('.cc-licenses-text')).toBeVisible();
-  expect(frameUrl()).toBe(before);
-  await dialog.locator('.cc-licenses-action', { hasText: 'Back to the licenses' }).click();
-  await expect(dialog.locator('.cc-licenses-doc h1')).toHaveText('Licenses and source');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-  await expect(control).toBeFocused();
-  await expect(island.locator('.cc-loader')).toBeVisible();
-  expect(frameUrl()).toBe(before);
-  await page.screenshot({ path: test.info().outputPath('licenses-closed-loader.png') });
-
-  // Left open across ev.ready, the overlay stays above the editor until closed.
-  await control.click();
-  await expect(dialog).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath('licenses-over-loader.png') });
+  // The loading screen carries no "Licenses and source" control (owner 2026-11-30).
+  await expect(island.locator('button.cc-licenses')).toHaveCount(0);
   release();
   await page.waitForFunction(() => (window as unknown as Harness).__events.some((e) => e.type === 'ev.ready'), null, { timeout: 170_000 });
   await expect(island.locator('#screen')).toBeHidden();
-  await expect(dialog).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath('licenses-over-editor.png') });
-  await dialog.locator('.cc-licenses-action', { hasText: 'Close' }).click();
-  await expect(dialog).toHaveCount(0);
-  expect(frameUrl()).toBe(before);
   expect((await events(page)).filter((e) => e.type === 'ev.state' && e.phase === 'fatal')).toEqual([]);
   await page.screenshot({ path: test.info().outputPath('editor-day.png') });
 
