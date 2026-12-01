@@ -120,6 +120,13 @@ export interface ResponderCtx {
   nudgeSelection(): void;
   /** Presses one key in the engine as a reader would (bridge/keys.ts). */
   pressKey(k: KeyPress): void;
+  /**
+   * The host moved the view on purpose (view.set): a fit that was holding no
+   * longer does, as after a key from the host or a reader's own wheel
+   * (PROTOCOL.md view.fit). Without it the next resize would fit the drawing
+   * again over the part of it the host just showed.
+   */
+  steered(): void;
   /** Sends a built in event (bridge/responder.ts IslandEvent), with exactly its protocol keys. */
   emit(ev: { type: string } & Record<string, unknown>): void;
   /** Sends one of the unit's own events: `type` must be declared in its `events`, the payload carries exactly the keys declared there. */

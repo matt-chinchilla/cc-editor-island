@@ -165,5 +165,7 @@
   "sim.command",
   "sim.userSignals",
   "table.csv",
-  "theme.set"
+  "theme.set",
+  "view.get",
+  "view.set"
 ]
