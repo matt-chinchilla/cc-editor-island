@@ -19,7 +19,7 @@
     "toolTag": "v0.2.3",
     "build": {
       "recipe": "cc/main",
-      "pcbjam": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d",
+      "pcbjam": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1",
       "kicad": "81df2ba207b7281ef8e2a462b823026d4321768a",
       "wxwidgets": "76a61cc0d65944ec6e4eb6c40b78bd4d5388ced1",
       "shared": "7791275bdfbf54e1500e303121dacaa2c3fd7d00",
@@ -79,55 +79,55 @@
     },
     "files": {
       "kicad_editor.js": {
-        "sha256": "1eb0f9a401a1676b2eeeac940a5425faf87a28d59a198959bf20b5500c9fc4aa",
+        "sha256": "97e6ea13854bd3acd5cdedb82e86815243a4ecd271b0ed5b5c47247e693ab08a",
         "bytes": 494010,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "kicad_editor.wasm": {
-        "sha256": "357bbff69be84d53f32e5e05b60579ed673ec11a8002328d9af642a244a6e589",
-        "bytes": 65895657,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "sha256": "68adea4573d8977556e354da4b59b4ef4cb9628750ebfdd98420e6473799f20a",
+        "bytes": 65910953,
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "wx.js": {
         "sha256": "42d6b547f9a024f187f1b7812b64a3f76ca322d35393531340cb316ff88da351",
         "bytes": 79808,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "wx-dom.js": {
         "sha256": "7edabd5571c9f2fd0ea1acf7005fb3628f2e3cf6b8f430f8e473c328fb042a10",
         "bytes": 68699,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "images.tar.gz": {
-        "sha256": "636fc696137579f76613978f0bb67345f9cdec67c033d6e102ba0d6c50df39c9",
-        "bytes": 5369644,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "sha256": "8182d8ee240c3dc8b8b9af087937f4c55e414988833743c47db0f941f79c448c",
+        "bytes": 5374715,
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "ngspice_service.js": {
         "sha256": "bbc8828928d97cfe14a6a3f98020fecf02d874b326efcd1cd8c5a47bcfdbd739",
         "bytes": 117051,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "ngspice_service.wasm": {
         "sha256": "11f878dcb08b399b592b21decd6903c479a8627d58140b969cb328781e9fc6e1",
         "bytes": 5666867,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "occ_service.js": {
-        "sha256": "7d056286e89ed705bb5f04ba5dcd9359cae0ac9577e5a6eb20ea3643b65f1036",
+        "sha256": "990fc9cfa3cb0ceee14016d192200acbcba42033f5c84eccb219667ca1b8291a",
         "bytes": 267309,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       },
       "occ_service.wasm": {
-        "sha256": "6f2e4345ae24bb7805b122d8167f75ecdf92584f781d6ccff6619567b4d7e1a2",
-        "bytes": 60935815,
-        "source": "ae568be8225a48cd25a5b7d0f656b2d4d294a72d"
+        "sha256": "595d0e17f4acfc268d47a44b5a7f16c40a120ec0a783932876474d12b18216c5",
+        "bytes": 60949997,
+        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
       }
     }
   },
   "icons": {
-    "stockArchiveSha256": "636fc696137579f76613978f0bb67345f9cdec67c033d6e102ba0d6c50df39c9",
-    "repackedSha256": "3eb84886827e352733c87b3934f4c14ace1e7401f39c61e7e88fcfda813cc4ac",
+    "stockArchiveSha256": "8182d8ee240c3dc8b8b9af087937f4c55e414988833743c47db0f941f79c448c",
+    "repackedSha256": "942da99aecfaa1505abcb11ec470474a1c725bc9545c018e2630b7411afce146",
     "inputs": {
       "theme/icons/src/add_component.svg": "d8d2dfa56f179658a3b2bd458090683161f188ad13d84d89fdb82f1a0f2a12e6",
       "theme/icons/src/add_line.svg": "64db6c023211cd897ea1f3613fcc4d338bf86fbca3086cf832bf3bf25dd516f0",
