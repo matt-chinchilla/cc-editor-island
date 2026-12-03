@@ -139,7 +139,8 @@ describe('the two sections, as bridge/settings.ts takes them', () => {
       expect(parseSettingsSetArgs({ section: ROUTER, value, dryRun: true }, extra)).toEqual({ section: ROUTER, value, dryRun: true });
     }
     for (const k of ROUTER_SWITCHES) expect(routerFits({ [k]: true }), k).toBe(true);
-    expect(ROUTER_SWITCHES).toHaveLength(11);
+    expect(ROUTER_SWITCHES).toHaveLength(12);
+    expect(ROUTER_SWITCHES).toContain('can_violate_drc');
     for (const [obj, sizes] of Object.entries(CURRENT_SIZES)) for (const k of sizes) expect(routerFits({ [obj]: { [k]: 1 } }), `${obj}.${k}`).toBe(true);
   });
 

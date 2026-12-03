@@ -32,6 +32,8 @@ export const DIFF_PAIR_DIALOG = 'pcbnew.InteractiveRouter.DiffPairDialog';
 export const ROUTER_SWITCHES: readonly string[] = Object.freeze([
   'remove_loops', 'smart_pads', 'shove_vias', 'suggest_finish', 'follow_mouse', 'free_angle_mode', 'snap_to_tracks', 'snap_to_pads',
   'optimize_dragged_track', 'auto_posture', 'fix_all_segments',
+  // KiCad's Allow DRC violations, read by the router in highlight collisions mode only (engine build T19c; an older engine neither reads nor takes it).
+  'can_violate_drc',
 ]);
 /** The router's choices, each 0 to 2: mode (highlight collisions, shove, walk around) and effort (low, medium, full). */
 export const ROUTER_CHOICES: readonly string[] = Object.freeze(['mode', 'effort']);

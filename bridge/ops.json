@@ -169,6 +169,7 @@
   "sim.userSignals",
   "table.csv",
   "theme.set",
+  "tool.start",
   "view.get",
   "view.set"
 ]
