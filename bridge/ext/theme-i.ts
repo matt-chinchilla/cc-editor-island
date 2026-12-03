@@ -102,6 +102,9 @@ interface ThemeState {
   host: boolean;
   /** The island's theme file the frame's theme name is (removed when the frame leaves it), null for a seeded name. */
   file: string | null;
+  /** The text of the theme file the frame shows while it shows the host's colors (what it booted in, or the
+   *  last set applied); null when it shows the palette or the text is not known (a ds frame's sheet theme). */
+  shown: string | null;
   /** The last fresh number given. */
   seq: number;
 }
@@ -112,9 +115,18 @@ async function stateOf(ctx: ResponderCtx): Promise<ThemeState> {
   let s = STATES.get(ctx);
   if (s == null) {
     let booted = false;
-    try { booted = ctx.fs()?.analyzePath(`${await colorsDir()}/${KEPT_THEME}.json`).exists === true; } catch { booted = false; }
+    let shown: string | null = null;
+    try {
+      const kept = `${await colorsDir()}/${KEPT_THEME}.json`;
+      booted = ctx.fs()?.analyzePath(kept).exists === true;
+      // What the boot seeded and the frame started in (theme/seeds.ts): a set of the same colors has nothing to switch.
+      if (booted && ctx.frame !== DS_FRAME) {
+        const text = (ctx.fs() as unknown as { readFile(p: string, o: { encoding: 'utf8' }): unknown }).readFile(kept, { encoding: 'utf8' });
+        shown = typeof text === 'string' ? text : null;
+      }
+    } catch { shown = null; }
     // In a ds frame the kept colors are under the seeded sheet theme's name, never the island's file.
-    s = STATES.get(ctx) ?? { pending: null, running: false, host: booted, file: booted && ctx.frame !== DS_FRAME ? KEPT_THEME : null, seq: 0 };
+    s = STATES.get(ctx) ?? { pending: null, running: false, host: booted, file: booted && ctx.frame !== DS_FRAME ? KEPT_THEME : null, shown, seq: 0 };
     STATES.set(ctx, s);
   }
   return s;
@@ -162,6 +174,13 @@ async function applyOne(colors: ThemeJson | null, ctx: ResponderCtx, s: ThemeSta
   if (mod == null || fs == null || !ctx.ready()) return fail('not_ready', op);
   const missing = THEME_EXPORTS.find((n) => typeof mod[n] !== 'function');
   if (missing != null) return fail('unsupported', missing);
+  // The colors the frame already shows (it booted in them, or they were the last set applied): nothing to
+  // switch. The host sends its theme at every ready, and a switch rebuilds KiCad's hidden menus, toolbars and
+  // Appearance pane (measured 2026-12-03: 0.75 s in a board frame, 0.3 s in a schematic frame, at every start).
+  if (colors != null && ctx.frame !== DS_FRAME && s.host && s.shown != null && s.shown === themeFileText(colors)) {
+    keepTheme(colors);
+    return ok(THEME_OK);
+  }
   // Behind every request on the queue that came before it (a set sent after an open shows on the opened drawing).
   if (!(await queueIdle(ctx, themeMs(ctx)))) return fail('busy', op);
   if (ctx.engineBusy() || ctx.importing() || ctx.checking() || ctx.keysBlocked()) return fail('busy', op);
@@ -198,6 +217,7 @@ async function applyOne(colors: ThemeJson | null, ctx: ResponderCtx, s: ThemeSta
   const before = s.file;
   s.file = text == null ? null : name;
   s.host = colors != null;
+  s.shown = colors != null && !ds ? text : null;
   // Kept for every frame's next boot; null forgets it.
   keepTheme(colors);
   await painted(ctx);

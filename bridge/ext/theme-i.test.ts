@@ -71,7 +71,7 @@ function fakeFs() {
       analyzePath: (p: string) => ({ exists: files.has(p) }),
       unlink: (p: string) => { files.delete(p); log.push(`unlink ${p}`); },
       readdir: () => [],
-      readFile: () => { throw new Error('ENOENT'); },
+      readFile: (p: string) => { const d = files.get(p); if (d == null) throw new Error('ENOENT'); return d; },
     },
   };
 }
@@ -106,10 +106,11 @@ async function boot(frame: string, exports: Record<string, unknown>, ready = tru
 }
 
 /** A ResponderCtx over a fake engine; `idle` answers applyIdle (a promise holds it). */
-function fakeCtx(opts: { idle?: () => boolean | Promise<boolean>; busy?: string; missing?: string; inFlight?: () => number; ready?: boolean; switchThrows?: boolean; frame?: string; booted?: boolean } = {}) {
+function fakeCtx(opts: { idle?: () => boolean | Promise<boolean>; busy?: string; missing?: string; inFlight?: () => number; ready?: boolean; switchThrows?: boolean; frame?: string; booted?: boolean | string } = {}) {
   const calls: string[] = [];
   const f = fakeFs();
-  if (opts.booted) f.files.set(`${COLORS}/${KEPT_THEME}.json`, '{}');
+  // `booted`: the frame started in the kept theme; a string is that file's text (what the boot seeded).
+  if (opts.booted) f.files.set(`${COLORS}/${KEPT_THEME}.json`, typeof opts.booted === 'string' ? opts.booted : '{}');
   const mod: Record<string, unknown> = {
     kicadCollabBusy: () => false,
     kicadSetColorTheme: (name: string) => { calls.push(`switch ${name}`); if (opts.switchThrows) throw new Error('trap'); },
@@ -320,6 +321,41 @@ describe('theme.set, the kept colors', () => {
     const g = fakeCtx({ booted: true });
     await themeSet({ colors: THEME('rgb(2, 2, 2)') }, g.ctx);
     expect([...g.files.keys()]).toEqual([`${COLORS}/${LIVE_STEM}1.json`]);
+  });
+
+  it('a set of the colors the frame already shows switches nothing: the colors it booted in, or the last set applied', async () => {
+    // Measured 2026-12-03: the host sends its theme at every ready, and the switch (KiCad's hidden menus,
+    // toolbars and Appearance pane rebuilt) cost 0.75 s in a board frame and 0.3 s in a schematic frame.
+    const day = THEME('rgb(250, 250, 250)');
+    const f = fakeCtx({ booted: themeFileText(day as never) });
+    expect(await themeSet({ colors: day }, f.ctx)).toEqual({ ok: true, result: { ok: true } });
+    expect(f.calls).toEqual([]);
+    expect([...f.files.keys()]).toEqual([`${COLORS}/${KEPT_THEME}.json`]);
+    expect(store.has(KEPT_KEY)).toBe(true);   // still kept for the next boot
+    // Other colors switch as ever, and the same ones again do not.
+    const night = THEME('rgb(8, 8, 8)');
+    expect(await themeSet({ colors: night }, f.ctx)).toEqual({ ok: true, result: { ok: true } });
+    expect(f.calls).toEqual([`switch ${LIVE_STEM}1`, 'idle']);
+    expect(await themeSet({ colors: night }, f.ctx)).toEqual({ ok: true, result: { ok: true } });
+    expect(f.calls).toEqual([`switch ${LIVE_STEM}1`, 'idle']);
+    // Back to the first: a switch again (the frame shows the second now).
+    expect(await themeSet({ colors: day }, f.ctx)).toEqual({ ok: true, result: { ok: true } });
+    expect(f.calls.slice(2)).toEqual([`switch ${LIVE_STEM}2`, 'idle']);
+    // After the palette came back, the colors that showed before it are a switch again.
+    await themeSet({ colors: null }, f.ctx);
+    const n = f.calls.length;
+    await themeSet({ colors: day }, f.ctx);
+    expect(f.calls.slice(n)).toEqual([`switch ${LIVE_STEM}3`, 'idle']);
+  });
+
+  it('a set that did not apply is not taken for shown: the same colors again are switched to', async () => {
+    let idle = false;
+    const f = fakeCtx({ idle: () => idle });
+    const day = THEME('rgb(250, 250, 250)');
+    expect(await themeSet({ colors: day }, f.ctx)).toMatchObject({ ok: false, code: 'not_applied' });
+    idle = true;
+    expect(await themeSet({ colors: day }, f.ctx)).toEqual({ ok: true, result: { ok: true } });
+    expect(f.calls.filter((c) => c.startsWith('switch'))).toEqual([`switch ${LIVE_STEM}1`, `switch ${LIVE_STEM}2`]);
   });
 
   it('answers theme_frame where the engine does not switch (build T18b), keeping nothing', async () => {
