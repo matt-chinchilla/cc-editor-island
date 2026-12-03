@@ -1,5 +1,5 @@
 {
-  "islandId": "v0.2.3-cc30",
+  "islandId": "v0.2.3-cc31",
   "pcbjam": {
     "tag": "v0.2.3",
     "root": "7ec51c1c55aab45b21cd2956af413b4420520838",
@@ -19,7 +19,7 @@
     "toolTag": "v0.2.3",
     "build": {
       "recipe": "cc/main",
-      "pcbjam": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1",
+      "pcbjam": "98d819485357f701da9efb7d99ec6eb30bd8b717",
       "kicad": "81df2ba207b7281ef8e2a462b823026d4321768a",
       "wxwidgets": "76a61cc0d65944ec6e4eb6c40b78bd4d5388ced1",
       "shared": "7791275bdfbf54e1500e303121dacaa2c3fd7d00",
@@ -79,55 +79,55 @@
     },
     "files": {
       "kicad_editor.js": {
-        "sha256": "97e6ea13854bd3acd5cdedb82e86815243a4ecd271b0ed5b5c47247e693ab08a",
-        "bytes": 494010,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "sha256": "cf56449774648da0d16f4bd68343e7468e1bbee2ac90fd3a47d19d435d6a0bce",
+        "bytes": 494008,
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "kicad_editor.wasm": {
-        "sha256": "68adea4573d8977556e354da4b59b4ef4cb9628750ebfdd98420e6473799f20a",
-        "bytes": 65910953,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "sha256": "7ef82e7fac86a299ab5e54b0e16306127e3fd1ae4598611efce9aab45abe41d8",
+        "bytes": 65911418,
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "wx.js": {
         "sha256": "42d6b547f9a024f187f1b7812b64a3f76ca322d35393531340cb316ff88da351",
         "bytes": 79808,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "wx-dom.js": {
         "sha256": "7edabd5571c9f2fd0ea1acf7005fb3628f2e3cf6b8f430f8e473c328fb042a10",
         "bytes": 68699,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "images.tar.gz": {
-        "sha256": "8182d8ee240c3dc8b8b9af087937f4c55e414988833743c47db0f941f79c448c",
-        "bytes": 5374715,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "sha256": "3259fcf43d70c72069c5347b7e810d510c396ec800ce7097784d05d43215bcb1",
+        "bytes": 5370070,
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "ngspice_service.js": {
         "sha256": "bbc8828928d97cfe14a6a3f98020fecf02d874b326efcd1cd8c5a47bcfdbd739",
         "bytes": 117051,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "ngspice_service.wasm": {
         "sha256": "11f878dcb08b399b592b21decd6903c479a8627d58140b969cb328781e9fc6e1",
         "bytes": 5666867,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "occ_service.js": {
-        "sha256": "990fc9cfa3cb0ceee14016d192200acbcba42033f5c84eccb219667ca1b8291a",
+        "sha256": "8a892cba6e62d82e7ae808d31e5bd33cd2149b7cbfa3aced9129577b849c9630",
         "bytes": 267309,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       },
       "occ_service.wasm": {
-        "sha256": "595d0e17f4acfc268d47a44b5a7f16c40a120ec0a783932876474d12b18216c5",
-        "bytes": 60949997,
-        "source": "27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1"
+        "sha256": "3a11c88136c5e41ae88cb2ff1b89f63e11224f8ecfd4fe8c394b8a9ee42bb388",
+        "bytes": 60950037,
+        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
       }
     }
   },
   "icons": {
-    "stockArchiveSha256": "8182d8ee240c3dc8b8b9af087937f4c55e414988833743c47db0f941f79c448c",
-    "repackedSha256": "942da99aecfaa1505abcb11ec470474a1c725bc9545c018e2630b7411afce146",
+    "stockArchiveSha256": "3259fcf43d70c72069c5347b7e810d510c396ec800ce7097784d05d43215bcb1",
+    "repackedSha256": "2c290db13ca3b796aa74024938482c974d1f9b7e66418d30767158aeff60765c",
     "inputs": {
       "theme/icons/src/add_component.svg": "d8d2dfa56f179658a3b2bd458090683161f188ad13d84d89fdb82f1a0f2a12e6",
       "theme/icons/src/add_line.svg": "64db6c023211cd897ea1f3613fcc4d338bf86fbca3086cf832bf3bf25dd516f0",

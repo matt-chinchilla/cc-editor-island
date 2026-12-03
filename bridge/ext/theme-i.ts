@@ -57,8 +57,8 @@ export const THEME_OP = 'theme.set';
 export const SWITCH_FRAMES: readonly string[] = ['sch', 'pcb'];
 /** The frames whose editor the switch reaches on an engine of EVERY_FRAME_BUILDS. */
 export const EVERY_FRAME: readonly string[] = ['sch', 'pcb', 'symedit', 'fpedit', 'ds'];
-/** The engine builds (pcbjam commit) whose switch reaches every frame: the theme build (T18c, pcbjam 51b0706), whose switch also keeps the chrome's light or dark look, and the build made from it (T19b, pcbjam 27ca938: the layer bridge's one pass and the board's objects). */
-export const EVERY_FRAME_BUILDS: readonly string[] = ['51b07066fde786f3ca1ffef337c419fdbbb4c61c', '27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1'];
+/** The engine builds (pcbjam commit) whose switch reaches every frame: the theme build (T18c, pcbjam 51b0706), whose switch also keeps the chrome's light or dark look, and the builds made from it (T19b, pcbjam 27ca938: the layer bridge's one pass and the board's objects; T19c, pcbjam 98d8194: a tool started with no position and the router's Allow DRC violations). */
+export const EVERY_FRAME_BUILDS: readonly string[] = ['51b07066fde786f3ca1ffef337c419fdbbb4c61c', '27ca9389d6bf0d93d5aa0c22ac2e32b3c748f9d1', '98d819485357f701da9efb7d99ec6eb30bd8b717'];
 /** The engine builds known to switch the schematic and board editors only: T18b. Any build in neither list is taken as this. */
 export const SCH_PCB_BUILDS: readonly string[] = ['01c552e7a89beca3ebd9907707c0fb760b7c8ebe'];
 /** The drawing sheet editor's frame. */
