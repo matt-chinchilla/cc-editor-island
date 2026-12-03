@@ -408,6 +408,10 @@ export const SELECTION_CAP = 'selection';
  * the op lists it. A host gates its writes on this word.
  */
 export const WRITE_CAP = 'write';
+/** `layers.visible` takes a list of changes (`{ layers: [...] }`), asked of the engine in one task. */
+export const LAYERS_MANY_CAP = 'layersMany';
+/** KiCad's layer ids run 0 to 127: a list never needs more entries than that. */
+const LAYERS_MANY_MAX = 128;
 /**
  * The pseudo-cap ev.ready lists for project.libs (island v0.2.3-cc12): the
  * engine adds and reloads a library row at run time (kicadLibsAddEntry,
@@ -2024,10 +2028,36 @@ export function startResponder(opts: {
     return applied === true ? ok() : fail('not_applied', op);
   }
 
-  function layersVisible(args: unknown): Promise<Answer> {
+  /** One change of a layer's visibility, or null for anything else. */
+  function layerChange(x: unknown): { id: number; visible: boolean } | null {
+    return isObj(x) && onlyKeys(x, ['id', 'visible']) && isLayerId(x.id) && typeof x.visible === 'boolean' ? { id: x.id, visible: x.visible } : null;
+  }
+
+  /**
+   * One layer ({ id, visible }) or a list of changes ({ layers: [...] }, the
+   * cap layersMany): a layer preset, Show all, Hide all. The list is asked of
+   * the engine in ONE task, with no await between two asks: the engine applies
+   * together every change asked before its loop next runs (one visible set,
+   * one refresh), where a change per request cost one full pass each
+   * (measured 2026-12-03: about 120 ms a layer, 2 s for a preset).
+   */
+  async function layersVisible(args: unknown): Promise<Answer> {
     const op = 'layers.visible';
-    if (!isObj(args) || !onlyKeys(args, ['id', 'visible']) || !isLayerId(args.id) || typeof args.visible !== 'boolean') return Promise.resolve(fail('bad_args', op));
-    return layerCall(op, 'kicadLayersSetVisible', (fn) => fn(args.id, args.visible));
+    if (!isObj(args)) return fail('bad_args', op);
+    if (!('layers' in args)) {
+      const one = layerChange(args);
+      if (one == null) return fail('bad_args', op);
+      return layerCall(op, 'kicadLayersSetVisible', (fn) => fn(one.id, one.visible));
+    }
+    if (!onlyKeys(args, ['layers']) || !Array.isArray(args.layers) || args.layers.length < 1 || args.layers.length > LAYERS_MANY_MAX) return fail('bad_args', op);
+    const changes = (args.layers as unknown[]).map(layerChange);
+    if (changes.some((c) => c == null)) return fail('bad_args', op);
+    if (win == null) return fail('not_ready', op);
+    const fn = win.Module?.kicadLayersSetVisible;
+    if (typeof fn !== 'function') return fail('unsupported', 'kicadLayersSetVisible');
+    const asked = changes.map((c) => (fn as (...a: unknown[]) => unknown)(c!.id, c!.visible));
+    const applied = await withTimeout<unknown[]>(Promise.all(asked), timing.applyMs);
+    return Array.isArray(applied) && applied.every((a) => a === true) ? ok() : fail('not_applied', op);
   }
 
   function layersActive(args: unknown): Promise<Answer> {
@@ -4364,6 +4394,8 @@ export function startResponder(opts: {
       caps.push(WRITE_CAP);
       // keys.claim and ev.key need nothing of the engine.
       caps.push(HOST_KEYS_CAP, OBSERVE_KEYS_CAP);
+      // layers.visible's list form needs only the engine's layer setter (a board frame's).
+      if (frame === 'pcb' && typeof mod.kicadLayersSetVisible === 'function') caps.push(LAYERS_MANY_CAP);
       // project.libs: the run time library rows; footprint.models: our engine's export.
       if (projectLibs != null && LIBS_EXPORTS.every((name) => typeof mod[name] === 'function')) caps.push(PROJECT_LIBS_CAP);
       // The symbol editor's caps (island v0.2.3-cc23), each frame its own kind's only: a

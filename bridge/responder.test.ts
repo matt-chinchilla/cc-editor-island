@@ -2003,6 +2003,47 @@ describe('sheets, layers and fit', () => {
     expect(await r.request('layers.active', { id: 2 })).toEqual({ ok: true, result: {} });
     expect(await r.request('layers.active', { id: -1 })).toMatchObject({ ok: false, code: 'bad_args' });
   });
+  it('layers.visible takes a list and asks the engine for every change in one task', async () => {
+    const eng = fakeEngine();
+    const r = booted(eng);
+    // The engine applies together what is asked before its loop next runs, so no task may fall between two asks.
+    let ticked = false;
+    const ticks: boolean[] = [];
+    eng.Module.kicadLayersSetVisible.mockImplementation((id: number) => {
+      ticks.push(ticked);
+      queueMicrotask(() => { ticked = true; });
+      return id === 0 || id === 2;
+    });
+    expect(await r.request('layers.visible', { layers: [{ id: 0, visible: false }, { id: 2, visible: true }, { id: 0, visible: true }] })).toEqual({ ok: true, result: {} });
+    expect(eng.Module.kicadLayersSetVisible.mock.calls).toEqual([[0, false], [2, true], [0, true]]);
+    expect(ticks).toEqual([false, false, false]);
+    // One layer the board does not have: the answer says so, the other changes stand.
+    eng.Module.kicadLayersSetVisible.mockClear();
+    expect(await r.request('layers.visible', { layers: [{ id: 2, visible: false }, { id: 99, visible: true }] })).toMatchObject({ ok: false, code: 'not_applied' });
+    expect(eng.Module.kicadLayersSetVisible.mock.calls).toEqual([[2, false], [99, true]]);
+    // A list that is not one asks the engine nothing.
+    eng.Module.kicadLayersSetVisible.mockClear();
+    const many = Array.from({ length: 129 }, (_, i) => ({ id: i % 128, visible: true }));
+    for (const bad of [{ layers: [] }, { layers: many }, { layers: [{ id: 2 }] }, { layers: [{ id: 2, visible: true, more: 1 }] }, { layers: [{ id: 2, visible: true }], id: 2 }, { layers: [{ id: 2, visible: true }, { id: '0', visible: true }] }, { layers: 'all' }]) {
+      expect(await r.request('layers.visible', bad)).toMatchObject({ ok: false, code: 'bad_args' });
+    }
+    expect(eng.Module.kicadLayersSetVisible).not.toHaveBeenCalled();
+  });
+  it('a board frame whose engine sets layers lists the layersMany cap; a schematic frame and an engine without the setter do not', async () => {
+    const capsOf = async (search: string, eng: ReturnType<typeof fakeEngine>) => {
+      const { page, parent } = fakePage(search);
+      const r = startResponder({ parentOrigin: PARENT, page });
+      const { got } = connect(page, parent.postMessage.mock.calls[0][0].nonce);
+      r.engineReady(eng.win, { tag: 't', kicad: '10.0' }, { attempts: () => 0 });
+      await settle();
+      return got.find((m) => m.type === 'ev.ready')?.caps as string[];
+    };
+    expect(await capsOf('?frame=pcb&theme=day', fakeEngine())).toContain('layersMany');
+    expect(await capsOf('?frame=sch&theme=day', fakeEngine())).not.toContain('layersMany');
+    const bare = fakeEngine();
+    delete (bare.Module as Record<string, unknown>).kicadLayersSetVisible;
+    expect(await capsOf('?frame=pcb&theme=day', bare)).not.toContain('layersMany');
+  });
   it('an empty answer from the engine (the other frame) is unsupported', async () => {
     const eng = fakeEngine();
     eng.Module.kicadLayersGetState.mockReturnValue('');
