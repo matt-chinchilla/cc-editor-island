@@ -1,5 +1,5 @@
 {
-  "islandId": "v0.2.3-cc31",
+  "islandId": "v0.2.3-cc32",
   "pcbjam": {
     "tag": "v0.2.3",
     "root": "7ec51c1c55aab45b21cd2956af413b4420520838",
@@ -19,9 +19,9 @@
     "toolTag": "v0.2.3",
     "build": {
       "recipe": "cc/main",
-      "pcbjam": "98d819485357f701da9efb7d99ec6eb30bd8b717",
+      "pcbjam": "96823c930000ecc05a704b29e6dedf6edcda0f46",
       "kicad": "81df2ba207b7281ef8e2a462b823026d4321768a",
-      "wxwidgets": "76a61cc0d65944ec6e4eb6c40b78bd4d5388ced1",
+      "wxwidgets": "7eee145468bf3d5b849d1f7ecd4d5dec0a173b46",
       "shared": "7791275bdfbf54e1500e303121dacaa2c3fd7d00",
       "patches": [
         "importer gates removed (kicad cc/main 90898109)",
@@ -65,7 +65,8 @@
         "Engine run 15, lane e11, 3D and outputs (3d-e1, 3d-e2, 3d-e4, 3d-e5, lo-e3o-e, lo-e3r-e): KiCad's render job compiled in with its picture bounded, the 3D exports through the separate occ_service files, and the output repairs e11-1 to e11-9, the ODB++ save and the IPC-D-356 via field among them (kicad cc/main e4e0860a, be164203, f671d9b4, d8ec20a0, 470249c6, 91c0d366, c11e0170, 3e13bf12; pcbjam cc/main 68459e7, 3f681e5, 403a879, 25b0f7a)",
         "Engine run 15, lane e12, rules and settings sections (lo-e3s-e, m7-e, m8-e, st-editprefs-e, st-origins-e, st-routing-e) (kicad cc/main dac862f0; pcbjam cc/main 35d5d3d, with fixes e12-1 pcbjam cc/main 6d5a189 and e12-2 pcbjam cc/main 9758a69, which takes UNDEFINED for a tuning profile's reference layers)",
         "Engine run 15, lane e13, simulator faults, user signals, the ngspice service and multichannel (lo-e2-e, m11-e, st-mc-e, lo-e2-svc-e) (pcbjam cc/main 95831fd, e00e4c3)",
-        "Engine run 15, the build recipe: the binding units compiled outside CMake take -DKICAD_IPC_API as the core does, so PGM_BASE's virtuals after GetPluginManager are called at their own slots and kicadPathVarsSet really sets the variable (pcbjam cc/main b8f251f; no build of run 15 before this one applied a path variable), and they reach KiCad's DXF importer header (pcbjam cc/main dca68eb)"
+        "Engine run 15, the build recipe: the binding units compiled outside CMake take -DKICAD_IPC_API as the core does, so PGM_BASE's virtuals after GetPluginManager are called at their own slots and kicadPathVarsSet really sets the variable (pcbjam cc/main b8f251f; no build of run 15 before this one applied a path variable), and they reach KiCad's DXF importer header (pcbjam cc/main dca68eb)",
+        "Engine build T19d, the WASM drag thresholds: wxSystemSettingsNative::GetMetric answers -1 (not supported) for wxSYS_DRAG_X and wxSYS_DRAG_Y, so KiCad's TOOL_DISPATCHER takes its own 8 px tolerance; their answer of 0 made a press that moved one pixel a drag, so the router started no track and the selection tool drew a box (wxwidgets cc/main 7eee145; pcbjam cc/main 96823c9)"
       ],
       "reproduction": {
         "pristine": {
@@ -81,53 +82,53 @@
       "kicad_editor.js": {
         "sha256": "cf56449774648da0d16f4bd68343e7468e1bbee2ac90fd3a47d19d435d6a0bce",
         "bytes": 494008,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "kicad_editor.wasm": {
-        "sha256": "7ef82e7fac86a299ab5e54b0e16306127e3fd1ae4598611efce9aab45abe41d8",
-        "bytes": 65911418,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "sha256": "925391c4517211594384036726f1f59a4b95b8710bfe6536abb37c5149335c89",
+        "bytes": 65912028,
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "wx.js": {
         "sha256": "42d6b547f9a024f187f1b7812b64a3f76ca322d35393531340cb316ff88da351",
         "bytes": 79808,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "wx-dom.js": {
         "sha256": "7edabd5571c9f2fd0ea1acf7005fb3628f2e3cf6b8f430f8e473c328fb042a10",
         "bytes": 68699,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "images.tar.gz": {
-        "sha256": "3259fcf43d70c72069c5347b7e810d510c396ec800ce7097784d05d43215bcb1",
-        "bytes": 5370070,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "sha256": "b0812aa045fb91c8125bc264d150f64487612b69c026757b48e8dde14e4e68c1",
+        "bytes": 5370165,
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "ngspice_service.js": {
         "sha256": "bbc8828928d97cfe14a6a3f98020fecf02d874b326efcd1cd8c5a47bcfdbd739",
         "bytes": 117051,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "ngspice_service.wasm": {
         "sha256": "11f878dcb08b399b592b21decd6903c479a8627d58140b969cb328781e9fc6e1",
         "bytes": 5666867,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "occ_service.js": {
         "sha256": "8a892cba6e62d82e7ae808d31e5bd33cd2149b7cbfa3aced9129577b849c9630",
         "bytes": 267309,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       },
       "occ_service.wasm": {
-        "sha256": "3a11c88136c5e41ae88cb2ff1b89f63e11224f8ecfd4fe8c394b8a9ee42bb388",
-        "bytes": 60950037,
-        "source": "98d819485357f701da9efb7d99ec6eb30bd8b717"
+        "sha256": "e3ba3de87be56e7a2fbcdf00f6cd5675a4ed613c5ad421cb24a5157a7a8dabfb",
+        "bytes": 60950667,
+        "source": "96823c930000ecc05a704b29e6dedf6edcda0f46"
       }
     }
   },
   "icons": {
-    "stockArchiveSha256": "3259fcf43d70c72069c5347b7e810d510c396ec800ce7097784d05d43215bcb1",
-    "repackedSha256": "2c290db13ca3b796aa74024938482c974d1f9b7e66418d30767158aeff60765c",
+    "stockArchiveSha256": "b0812aa045fb91c8125bc264d150f64487612b69c026757b48e8dde14e4e68c1",
+    "repackedSha256": "b549beb0c0bc52690f88c234456f7df91133e5fdafc20c2ae3177e7d070e21f8",
     "inputs": {
       "theme/icons/src/add_component.svg": "d8d2dfa56f179658a3b2bd458090683161f188ad13d84d89fdb82f1a0f2a12e6",
       "theme/icons/src/add_line.svg": "64db6c023211cd897ea1f3613fcc4d338bf86fbca3086cf832bf3bf25dd516f0",
