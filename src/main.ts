@@ -31,7 +31,7 @@ import { installEngineTeardown, isShutdownError, teardownOnPagehide } from './te
 import { bootHeartbeat } from './boot-heartbeat';
 import { installUnloadQuiet } from './unload-quiet';
 import { installWindowOpenWrapper } from './window-open';
-import { focusCanvas, focusFrameOnPress } from './keys';
+import { capturePointerOnPress, focusCanvas, focusFrameOnPress } from './keys';
 import { islandLibs, warmUpOnEnumerate, type LibsChoice } from './libs';
 import { quietWarmUp } from './picker';
 import { createProjectLibs, withProjectLibs } from './project-libs';
@@ -291,6 +291,9 @@ async function main(): Promise<void> {
   // focus, so the hotkeys reach KiCad and not the page (after the synthetic
   // click above, which must not take focus from the page).
   focusFrameOnPress(window);
+  // A real press on the drawing keeps its moves and its release there while
+  // the pointer is outside the frame (src/keys.ts).
+  capturePointerOnPress(window, () => document.getElementById('canvas'));
   responder.engineReady(tool, { tag: __ISLAND_TAG__, kicad: __KICAD_VERSION__ }, popups, choice);
   // The quiet warm-up (PICKER.md): once the frame has been idle for a moment,
   // the frame's search index and the common libraries of its kind, at low

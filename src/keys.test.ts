@@ -4,7 +4,7 @@
 // the document, the canvas and the three event classes are small stand-ins
 // built on node's own Event and EventTarget.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { focusCanvas, focusCanvasQuietly, focusFrameOnPress, KEY_CODE_RE, keyPressOfHotkey, parseKeyPress, pressKey } from './keys';
+import { capturePointerOnPress, focusCanvas, focusCanvasQuietly, focusFrameOnPress, KEY_CODE_RE, keyPressOfHotkey, parseKeyPress, pressKey } from './keys';
 
 /** An Event subclass that keeps every init field (key, code, clientX, ...) on the instance. */
 const eventClass = () => class extends Event {
@@ -196,5 +196,83 @@ describe('focusFrameOnPress', () => {
     expect(win.focus).not.toHaveBeenCalled();
     stop();
     expect(listeners.size).toBe(0);
+  });
+});
+
+describe('capturePointerOnPress', () => {
+  function setup(capture: (id: number) => void = () => undefined) {
+    const listeners = new Map<string, (e: Event) => void>();
+    const win = {
+      addEventListener: vi.fn((t: string, h: (e: Event) => void, c?: boolean) => { expect(c).toBe(true); listeners.set(t, h); }),
+      removeEventListener: vi.fn((t: string) => { listeners.delete(t); }),
+    };
+    const canvas = { setPointerCapture: vi.fn(capture) } as unknown as Element;
+    const other = { setPointerCapture: vi.fn() } as unknown as Element;
+    const press = (target: Element, isTrusted: boolean, pointerId = 7) => listeners.get('pointerdown')?.({ type: 'pointerdown', isTrusted, target, pointerId } as unknown as Event);
+    return { win, canvas, other, press, listeners };
+  }
+
+  it('captures a real press on the canvas, by its own pointer', () => {
+    const { win, canvas, press } = setup();
+    capturePointerOnPress(win, () => canvas);
+    press(canvas, true, 7);
+    expect(canvas.setPointerCapture).toHaveBeenCalledWith(7);
+  });
+
+  it('leaves synthetic presses, presses elsewhere and a missing canvas alone', () => {
+    const { win, canvas, other, press } = setup();
+    let present = true;
+    capturePointerOnPress(win, () => (present ? canvas : null));
+    press(canvas, false, 1);
+    press(other, true);
+    present = false;
+    press(canvas, true);
+    expect(canvas.setPointerCapture).not.toHaveBeenCalled();
+    expect(other.setPointerCapture).not.toHaveBeenCalled();
+  });
+
+  it('survives a capture the browser refuses, and lets go of its listeners', () => {
+    const { win, canvas, press, listeners } = setup(() => { throw new Error('InvalidPointerId'); });
+    const stop = capturePointerOnPress(win, () => canvas);
+    expect(() => press(canvas, true)).not.toThrow();
+    stop();
+    expect([...listeners.keys()]).toEqual([]);
+  });
+
+  it('hands a move or release outside the canvas on at the nearest point of its edge', () => {
+    const { win, listeners } = setup();
+    const sent: MouseEvent[] = [];
+    const canvas = {
+      setPointerCapture: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 1280, bottom: 800 }),
+      dispatchEvent: (e: MouseEvent) => { sent.push(e); return true; },
+    } as unknown as Element;
+    capturePointerOnPress(win, () => canvas);
+    const stop = vi.fn();
+    const mouse = (type: string, clientX: number, clientY: number, isTrusted = true) => listeners.get(type)?.({ type, isTrusted, target: canvas, clientX, clientY, screenX: clientX, screenY: clientY, button: 0, buttons: type === 'mouseup' ? 0 : 1, stopImmediatePropagation: stop } as unknown as Event);
+    mouse('mousemove', 400, 300);
+    expect(sent).toEqual([]);
+    mouse('mouseup', 560, 870);
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(sent.map((e) => [e.type, e.clientX, e.clientY])).toEqual([['mouseup', 560, 799]]);
+    mouse('mousemove', -20, 900, false);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('lets a held press go where the pointer leaves the frame, and only then', () => {
+    const { win, listeners } = setup();
+    const sent: MouseEvent[] = [];
+    const canvas = {
+      setPointerCapture: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 1280, bottom: 800 }),
+      dispatchEvent: (e: MouseEvent) => { sent.push(e); return true; },
+    } as unknown as Element;
+    capturePointerOnPress(win, () => canvas);
+    const out = (relatedTarget: unknown, buttons: number, clientX: number, clientY: number) => listeners.get('mouseout')?.({ type: 'mouseout', isTrusted: true, target: canvas, relatedTarget, buttons, clientX, clientY, screenX: clientX, screenY: clientY } as unknown as Event);
+    out({}, 1, 1279, 400);          // onto another element of the frame
+    out(null, 0, -3, 400);          // out of the frame with no button held
+    expect(sent).toEqual([]);
+    out(null, 1, -3, 400);          // out of the frame, pressed
+    expect(sent.map((e) => [e.type, e.clientX, e.clientY, e.button, e.buttons])).toEqual([['mouseup', 0, 400, 0, 0]]);
   });
 });

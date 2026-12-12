@@ -166,3 +166,56 @@ export function focusFrameOnPress(win: Pick<Window, 'addEventListener' | 'remove
   for (const type of ['pointerdown', 'pointerup']) win.addEventListener(type, onPress, true);
   return () => { for (const type of ['pointerdown', 'pointerup']) win.removeEventListener(type, onPress, true); };
 }
+
+/**
+ * Keeps a real press on the drawing on the drawing until it is let go: the
+ * engine's wx layer listens for its moves and its release on the canvas only,
+ * and takes a mouse event only at a point inside it, so a press dragged out of
+ * the frame and let go there was never released for KiCad, and the next move
+ * back over the frame ended it there (a track dragged out of the frame was
+ * laid to the point the pointer came back in). A trusted pointerdown on the
+ * canvas captures its pointer (the browser lets it go at pointerup), so its
+ * moves and its release keep reaching the canvas; one that lands outside the
+ * canvas is handed on at the nearest point of its edge, where the drawing
+ * ends. Where the browser does not carry a captured pointer out of the frame
+ * (a frame in a process of its own, as on the site's /viewer), the press is
+ * let go where the pointer leaves the frame with a button held: the drawing
+ * gets its release at that point of its edge. The synthetic presses of
+ * focusCanvas and pressAt are not trusted and capture nothing.
+ */
+export function capturePointerOnPress(win: Pick<Window, 'addEventListener' | 'removeEventListener'>, canvas: () => Element | null): () => void {
+  const onPress = (e: Event): void => {
+    const el = canvas();
+    if (!e.isTrusted || el == null || e.target !== el || !('pointerId' in e)) return;
+    try { el.setPointerCapture((e as PointerEvent).pointerId); } catch { /* a pointer the browser will not hand over keeps its own way */ }
+  };
+  const onMouse = (e: Event): void => {
+    const el = canvas();
+    if (!e.isTrusted || el == null || e.target !== el) return;
+    const m = e as MouseEvent;
+    const r = el.getBoundingClientRect();
+    const x = Math.min(Math.max(m.clientX, r.left), r.right - 1);
+    const y = Math.min(Math.max(m.clientY, r.top), r.bottom - 1);
+    if (x === m.clientX && y === m.clientY) return;
+    e.stopImmediatePropagation();
+    el.dispatchEvent(new MouseEvent(m.type, { bubbles: true, cancelable: true, clientX: x, clientY: y, screenX: m.screenX + (x - m.clientX), screenY: m.screenY + (y - m.clientY), button: m.button, buttons: m.buttons, ctrlKey: m.ctrlKey, shiftKey: m.shiftKey, altKey: m.altKey, metaKey: m.metaKey }));
+  };
+  const onLeave = (e: Event): void => {
+    const el = canvas();
+    const m = e as MouseEvent;
+    // Out of the frame (no element of it under the pointer) with the primary button held.
+    if (!e.isTrusted || el == null || e.target !== el || m.relatedTarget != null || (m.buttons & 1) === 0) return;
+    const r = el.getBoundingClientRect();
+    const x = Math.min(Math.max(m.clientX, r.left), r.right - 1);
+    const y = Math.min(Math.max(m.clientY, r.top), r.bottom - 1);
+    el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, clientX: x, clientY: y, screenX: m.screenX + (x - m.clientX), screenY: m.screenY + (y - m.clientY), button: 0, buttons: m.buttons & ~1, ctrlKey: m.ctrlKey, shiftKey: m.shiftKey, altKey: m.altKey, metaKey: m.metaKey }));
+  };
+  win.addEventListener('pointerdown', onPress, true);
+  for (const t of ['mousemove', 'mouseup']) win.addEventListener(t, onMouse, true);
+  win.addEventListener('mouseout', onLeave, true);
+  return () => {
+    win.removeEventListener('pointerdown', onPress, true);
+    for (const t of ['mousemove', 'mouseup']) win.removeEventListener(t, onMouse, true);
+    win.removeEventListener('mouseout', onLeave, true);
+  };
+}
