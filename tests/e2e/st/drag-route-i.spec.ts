@@ -95,3 +95,147 @@ test('pcb build T19f: a press and drag with the router in hand draws one stretch
   expect(await request(page, 'key.press', ESCAPE)).toEqual({});
   if (caps.includes('activeTool')) await expect.poll(async () => (await of(page, 'ev.tool')).at(-1)?.name, { timeout: 4_000 }).toBe(SELECT);
 });
+
+/** The tool the engine says is in hand now. */
+const inHand = async (page: Page): Promise<string | undefined> => (await of(page, 'ev.tool')).at(-1)?.name;
+
+/** A route that only follows the pointer: started by a press that moves 12 px and comes back up. */
+async function followingFrom(page: Page, x: number, y: number): Promise<void> {
+  await page.mouse.move(x, y, { steps: 4 });
+  await page.mouse.down();
+  await page.mouse.move(x + 12, y, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+}
+
+test('pcb build T19g: a press and drag in a live route fixes the corner and lays a stretch to the release', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'presses reach the frame in Chromium only (firefox-pointer.spec.ts)');
+  const caps = await open(page);
+  test.skip(!caps.includes('toolStart') || !caps.includes('activeTool'), 'waits for tool.start and the tool report');
+  const before = new Set(await segments(page));
+  expect(await request(page, 'tool.start', { name: ROUTE })).toEqual({});
+  await page.waitForTimeout(800);
+  await followingFrom(page, AT.x, AT.y);
+  await page.mouse.move(AT.x + 60, AT.y + 80, { steps: 10 });
+  await page.waitForTimeout(300);
+  await page.mouse.down();
+  await page.mouse.move(AT.x + 210, AT.y + 120, { steps: 30 });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  // The release ended the route: one Escape now hands Select back (a live route would take it first).
+  expect(await request(page, 'key.press', ESCAPE)).toEqual({});
+  await expect.poll(() => inHand(page), { timeout: 4_000, message: 'the stretch ended the route at the release' }).toBe(SELECT);
+  const placed = (await segments(page)).filter((x) => !before.has(x));
+  console.log(`[measure] live route then drag: ${JSON.stringify(placed)}`);
+  expect(placed.length, 'the corner and the stretch were laid').toBeGreaterThanOrEqual(2);
+});
+
+test('pcb build T19g: a stretch the router may not lay keeps following the pointer', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'presses reach the frame in Chromium only (firefox-pointer.spec.ts)');
+  const caps = await open(page);
+  test.skip(!caps.includes('settings:router') || !caps.includes('activeTool'), 'waits for the router settings and the tool report');
+  const was = await request(page, 'settings.get', { section: 'router' });
+  expect((await request(page, 'settings.set', { section: 'router', value: { mode: 0, can_violate_drc: false } })).error).toBeUndefined();
+  try {
+    const t0 = await tracks(page);
+    expect(await request(page, 'tool.start', { name: ROUTE })).toEqual({});
+    await page.waitForTimeout(800);
+    // Highlight collisions: a straight stretch across the other nets that the router may not lay.
+    await page.mouse.move(AT.x, AT.y, { steps: 4 });
+    await page.mouse.down();
+    await page.mouse.move(AT.x + 160, AT.y + 40, { steps: 30 });
+    await page.mouse.up();
+    await page.waitForTimeout(800);
+    expect(await tracks(page), 'nothing laid across the collision').toBe(t0);
+    // The route is still alive: the first Escape drops it and the router stays in hand, the second hands Select back.
+    expect(await request(page, 'key.press', ESCAPE)).toEqual({});
+    await page.waitForTimeout(600);
+    expect(await inHand(page), 'the first Escape took the live route, not the tool').toBe(ROUTE);
+    expect(await request(page, 'key.press', ESCAPE)).toEqual({});
+    await expect.poll(() => inHand(page), { timeout: 4_000 }).toBe(SELECT);
+  } finally {
+    await request(page, 'settings.set', { section: 'router', value: { mode: was.mode, can_violate_drc: was.can_violate_drc } });
+  }
+});
+
+test('pcb build T19g: a stretch let go outside the frame ends there, and coming back in lays nothing more', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'presses reach the frame in Chromium only (firefox-pointer.spec.ts)');
+  const caps = await open(page);
+  test.skip(!caps.includes('toolStart'), 'waits for tool.start (engine build T19c)');
+  const before = new Set(await segments(page));
+  expect(await request(page, 'tool.start', { name: ROUTE })).toEqual({});
+  await page.waitForTimeout(800);
+  await page.mouse.move(420, 700, { steps: 4 });
+  await page.mouse.down();
+  // Below the 1280 by 800 frame, on the host page.
+  await page.mouse.move(560, 870, { steps: 30 });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  const atRelease = await segments(page);
+  await page.mouse.move(600, 600, { steps: 12 });
+  await page.waitForTimeout(800);
+  const atReentry = await segments(page);
+  const placed = atRelease.filter((x) => !before.has(x));
+  console.log(`[measure] released outside: ${JSON.stringify(placed)}; after re-entry ${atReentry.length - atRelease.length} more`);
+  expect(placed.length, 'the release outside laid the stretch').toBeGreaterThan(0);
+  expect(atReentry, 'coming back in lays nothing').toEqual(atRelease);
+  expect(await request(page, 'key.press', ESCAPE)).toEqual({});
+});
+
+/** The board's GND vias as KiCad saved them, in mm. */
+async function gndVias(page: Page): Promise<{ x: number; y: number }[]> {
+  await request(page, 'project.save');
+  const text = await page.evaluate((p) => new TextDecoder().decode((window as unknown as Harness).__saved[p]), PCB);
+  const codes = new Set([...text.matchAll(/\(net (\d+) "GND"\)/g)].map((m) => m[1]));
+  const vias: { x: number; y: number }[] = [];
+  for (const m of text.matchAll(/\(via\b[\s\S]*?\(at ([-\d.]+) ([-\d.]+)\)[\s\S]*?\(net (?:(\d+)|"([^"]*)")\)/g)) {
+    if (m[4] === 'GND' || (m[3] != null && codes.has(m[3]))) vias.push({ x: Number(m[1]), y: Number(m[2]) });
+  }
+  return vias;
+}
+
+test('pcb build T19g: a press that ends a route is used once, never starting a second route', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'presses reach the frame in Chromium only (firefox-pointer.spec.ts)');
+  const caps = await open(page);
+  test.skip(!caps.includes('toolStart') || !caps.includes('activeTool') || !caps.includes('viewBox'), 'waits for tool.start, the tool report and view.get');
+  const view = await request(page, 'view.get') as unknown as { x: number; y: number; w: number; h: number };
+  const frame = await page.locator('iframe').boundingBox();
+  expect(frame).not.toBeNull();
+  const toPage = (p: { x: number; y: number }) => ({ x: frame!.x + ((p.x - view.x) / view.w) * frame!.width, y: frame!.y + ((p.y - view.y) / view.h) * frame!.height });
+  const inside = (p: { x: number; y: number }) => p.x > frame!.x + 60 && p.x < frame!.x + frame!.width - 60 && p.y > frame!.y + 60 && p.y < frame!.y + frame!.height - 60;
+  // Two GND vias 2 to 8 mm apart, both well inside the frame.
+  const vias = (await gndVias(page)).filter((v) => inside(toPage(v)));
+  let pair: [{ x: number; y: number }, { x: number; y: number }] | null = null;
+  for (const a of vias) for (const b of vias) {
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pair == null && d >= 2 && d <= 8) pair = [a, b];
+  }
+  test.skip(pair == null, 'no two GND vias 2 to 8 mm apart in view');
+  const [a, b] = [toPage(pair![0]), toPage(pair![1])];
+  const before = new Set(await segments(page));
+  expect(await request(page, 'tool.start', { name: ROUTE })).toEqual({});
+  await page.waitForTimeout(800);
+  // A click on the first via starts the route; a press on the second via ends it there, slipping 30 px before it comes up.
+  await page.mouse.move(a.x, a.y, { steps: 6 });
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  await page.mouse.move(b.x, b.y, { steps: 12 });
+  await page.waitForTimeout(400);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 30, b.y + 20, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  const placed = (await segments(page)).filter((x) => !before.has(x));
+  console.log(`[measure] route ended on a press: vias ${JSON.stringify(pair)}, new ${JSON.stringify(placed)}`);
+  // Every new segment stays between the two vias: nothing runs on to where the press came up.
+  const lo = { x: Math.min(pair![0].x, pair![1].x) - 0.6, y: Math.min(pair![0].y, pair![1].y) - 0.6 };
+  const hi = { x: Math.max(pair![0].x, pair![1].x) + 0.6, y: Math.max(pair![0].y, pair![1].y) + 0.6 };
+  for (const seg of placed) for (const end of seg.split('>')) {
+    const [x, y] = end.split(',').map(Number);
+    expect(x >= lo.x && x <= hi.x && y >= lo.y && y <= hi.y, `segment end ${end} lies between the vias`).toBe(true);
+  }
+  // Nothing is following the pointer: one Escape hands Select back.
+  expect(await request(page, 'key.press', ESCAPE)).toEqual({});
+  await expect.poll(() => inHand(page), { timeout: 4_000 }).toBe(SELECT);
+});

@@ -1,5 +1,5 @@
 {
-  "islandId": "v0.2.3-cc34",
+  "islandId": "v0.2.3-cc36",
   "pcbjam": {
     "tag": "v0.2.3",
     "root": "7ec51c1c55aab45b21cd2956af413b4420520838",
@@ -19,8 +19,8 @@
     "toolTag": "v0.2.3",
     "build": {
       "recipe": "cc/main",
-      "pcbjam": "6089a1e4066f8cfcfea7ce74634b65f015fd419b",
-      "kicad": "b41b67633dbc9511def6885db46d6a0d20109fd8",
+      "pcbjam": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d",
+      "kicad": "9c0c0b9c9e39c27258d5d234bbfd05592fc2b5d5",
       "wxwidgets": "7eee145468bf3d5b849d1f7ecd4d5dec0a173b46",
       "shared": "7791275bdfbf54e1500e303121dacaa2c3fd7d00",
       "patches": [
@@ -67,7 +67,7 @@
         "Engine run 15, lane e13, simulator faults, user signals, the ngspice service and multichannel (lo-e2-e, m11-e, st-mc-e, lo-e2-svc-e) (pcbjam cc/main 95831fd, e00e4c3)",
         "Engine run 15, the build recipe: the binding units compiled outside CMake take -DKICAD_IPC_API as the core does, so PGM_BASE's virtuals after GetPluginManager are called at their own slots and kicadPathVarsSet really sets the variable (pcbjam cc/main b8f251f; no build of run 15 before this one applied a path variable), and they reach KiCad's DXF importer header (pcbjam cc/main dca68eb)",
         "Engine build T19d, the WASM drag thresholds: wxSystemSettingsNative::GetMetric answers -1 (not supported) for wxSYS_DRAG_X and wxSYS_DRAG_Y, so KiCad's TOOL_DISPATCHER takes its own 8 px tolerance; their answer of 0 made a press that moved one pixel a drag, so the router started no track and the selection tool drew a box (wxwidgets cc/main 7eee145; pcbjam cc/main 96823c9)",
-        "Engine build T19f, the router's press and drag: with the router on and idle a press and drag starts a route at the press as a click there would, never the selection tool's box; while the button is held the head follows the pointer through a motion made of each drag event, the release ends the stretch there, and a release within 20 screen pixels of the press is taken as a click (kicad cc/main 5388c3b1, 35c4b5fa, b41b6763; pcbjam cc/main 6089a1e)"
+        "Engine build T19g, the router's press and drag: with the router on and idle a press and drag starts a route at the press as a click there would, never the selection tool's box; only a press that went down while the router was idle starts one, and once; while the button is held the head follows the pointer through a motion made of each drag event; the release ends the stretch there when the router can fix it, a release within 20 screen pixels of the press is a click; a press and drag in a live route fixes a corner at its press and lays a stretch from it. Measure, Interactive Offset, Enumerate Pads' sweep and both lassos start a drag at its press (kicad cc/main 5388c3b1, 35c4b5fa, 9c0c0b9c; pcbjam cc/main ed38ddd)"
       ],
       "reproduction": {
         "pristine": {
@@ -83,53 +83,53 @@
       "kicad_editor.js": {
         "sha256": "cf56449774648da0d16f4bd68343e7468e1bbee2ac90fd3a47d19d435d6a0bce",
         "bytes": 494008,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "kicad_editor.wasm": {
-        "sha256": "11d5963074564bc5647a553e302c67de262e13db05cb4876b35519e90191f396",
-        "bytes": 65912740,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "sha256": "56d7a89ca01bdeaa0eecfdbcf6c6e5f1300f81ad667403a352132d4164c931a9",
+        "bytes": 65914437,
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "wx.js": {
         "sha256": "42d6b547f9a024f187f1b7812b64a3f76ca322d35393531340cb316ff88da351",
         "bytes": 79808,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "wx-dom.js": {
         "sha256": "7edabd5571c9f2fd0ea1acf7005fb3628f2e3cf6b8f430f8e473c328fb042a10",
         "bytes": 68699,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "images.tar.gz": {
-        "sha256": "50c4a46f083c827fc061a2287a24ae07739dae61da38867a3278eff56628ae37",
-        "bytes": 5369865,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "sha256": "2de9b1478f5ba41f5802a6ffa1ddf9bf53507483275df25ad94af7ce3c8d18d7",
+        "bytes": 5369700,
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "ngspice_service.js": {
         "sha256": "bbc8828928d97cfe14a6a3f98020fecf02d874b326efcd1cd8c5a47bcfdbd739",
         "bytes": 117051,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "ngspice_service.wasm": {
         "sha256": "11f878dcb08b399b592b21decd6903c479a8627d58140b969cb328781e9fc6e1",
         "bytes": 5666867,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "occ_service.js": {
         "sha256": "8a892cba6e62d82e7ae808d31e5bd33cd2149b7cbfa3aced9129577b849c9630",
         "bytes": 267309,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       },
       "occ_service.wasm": {
-        "sha256": "fd599d25c59ac2c5cfe3c69f58a7d382a687771dfddf29b4353029f4b0897a6e",
-        "bytes": 60951368,
-        "source": "6089a1e4066f8cfcfea7ce74634b65f015fd419b"
+        "sha256": "5e63771d418484d9b0e2a081a181ef14d156e3b9df9602e5e979d606d0e7fea2",
+        "bytes": 60952857,
+        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
       }
     }
   },
   "icons": {
-    "stockArchiveSha256": "50c4a46f083c827fc061a2287a24ae07739dae61da38867a3278eff56628ae37",
-    "repackedSha256": "38c9616d8a9bc1de5692761e854881130ef8a024c49cd3d3b8c5057c613c152e",
+    "stockArchiveSha256": "2de9b1478f5ba41f5802a6ffa1ddf9bf53507483275df25ad94af7ce3c8d18d7",
+    "repackedSha256": "05a1058ee80103b9bfe4a66a6dc669a0587465e2236cb4b1e594af2a6a3caa76",
     "inputs": {
       "theme/icons/src/add_component.svg": "d8d2dfa56f179658a3b2bd458090683161f188ad13d84d89fdb82f1a0f2a12e6",
       "theme/icons/src/add_line.svg": "64db6c023211cd897ea1f3613fcc4d338bf86fbca3086cf832bf3bf25dd516f0",
