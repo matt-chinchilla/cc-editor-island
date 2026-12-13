@@ -85,7 +85,8 @@ async function engineUp(win: ToolWindow, timeoutMs: number, canceled: () => bool
     const frames = win.wxElementRegistry?.findAll({ visible: true }) ?? [];
     if (win.FS != null && frames.some((e) => /Frame$/.test(e.typeName) || e.name.endsWith('Frame'))) return true;
     if (performance.now() >= deadline) return false;
-    await new Promise((r) => setTimeout(r, 200));
+    // A short look: at 200 ms a frame that was up waited a tenth of a second more at every start, on the average.
+    await new Promise((r) => setTimeout(r, 30));
   }
 }
 
