@@ -1,5 +1,5 @@
 {
-  "islandId": "v0.2.3-cc36",
+  "islandId": "v0.2.3-cc37",
   "pcbjam": {
     "tag": "v0.2.3",
     "root": "7ec51c1c55aab45b21cd2956af413b4420520838",
@@ -19,9 +19,9 @@
     "toolTag": "v0.2.3",
     "build": {
       "recipe": "cc/main",
-      "pcbjam": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d",
-      "kicad": "9c0c0b9c9e39c27258d5d234bbfd05592fc2b5d5",
-      "wxwidgets": "7eee145468bf3d5b849d1f7ecd4d5dec0a173b46",
+      "pcbjam": "540706967ce6cbc0eae66cf3011fb738afecd77b",
+      "kicad": "006d2d1a212648f15df36427b9bd5a2583d82352",
+      "wxwidgets": "3c800856d3fc3c568be84905cbad3f8e861658f0",
       "shared": "7791275bdfbf54e1500e303121dacaa2c3fd7d00",
       "patches": [
         "importer gates removed (kicad cc/main 90898109)",
@@ -67,7 +67,8 @@
         "Engine run 15, lane e13, simulator faults, user signals, the ngspice service and multichannel (lo-e2-e, m11-e, st-mc-e, lo-e2-svc-e) (pcbjam cc/main 95831fd, e00e4c3)",
         "Engine run 15, the build recipe: the binding units compiled outside CMake take -DKICAD_IPC_API as the core does, so PGM_BASE's virtuals after GetPluginManager are called at their own slots and kicadPathVarsSet really sets the variable (pcbjam cc/main b8f251f; no build of run 15 before this one applied a path variable), and they reach KiCad's DXF importer header (pcbjam cc/main dca68eb)",
         "Engine build T19d, the WASM drag thresholds: wxSystemSettingsNative::GetMetric answers -1 (not supported) for wxSYS_DRAG_X and wxSYS_DRAG_Y, so KiCad's TOOL_DISPATCHER takes its own 8 px tolerance; their answer of 0 made a press that moved one pixel a drag, so the router started no track and the selection tool drew a box (wxwidgets cc/main 7eee145; pcbjam cc/main 96823c9)",
-        "Engine build T19g, the router's press and drag: with the router on and idle a press and drag starts a route at the press as a click there would, never the selection tool's box; only a press that went down while the router was idle starts one, and once; while the button is held the head follows the pointer through a motion made of each drag event; the release ends the stretch there when the router can fix it, a release within 20 screen pixels of the press is a click; a press and drag in a live route fixes a corner at its press and lays a stretch from it. Measure, Interactive Offset, Enumerate Pads' sweep and both lassos start a drag at its press (kicad cc/main 5388c3b1, 35c4b5fa, 9c0c0b9c; pcbjam cc/main ed38ddd)"
+        "Engine build T19g, the router's press and drag: with the router on and idle a press and drag starts a route at the press as a click there would, never the selection tool's box; only a press that went down while the router was idle starts one, and once; while the button is held the head follows the pointer through a motion made of each drag event; the release ends the stretch there when the router can fix it, a release within 20 screen pixels of the press is a click; a press and drag in a live route fixes a corner at its press and lays a stretch from it. Measure, Interactive Offset, Enumerate Pads' sweep and both lassos start a drag at its press (kicad cc/main 5388c3b1, 35c4b5fa, 9c0c0b9c; pcbjam cc/main ed38ddd)",
+        "Engine build T20, the symbol editor frame's close and the bitmaps' readback: SYMBOL_EDIT_FRAME's destructor frees a host symbol's screen once, its host block run before KiCad's own branch for a placed symbol, which freed the screen and left the frame naming it for the host block to free again (a trap, table index is out of bounds, each time a frame holding a placed symbol was let go) (kicad cc/main 9fd82527, merged as kicad cc/main 006d2d1a); and a memory DC's canvas is kept in memory (willReadFrequently), so reading its pixels back to C++ for each toolbar icon and color swatch never waits for the GPU, 0.1 to 0.2 s of a board or footprint frame's start (wxwidgets cc/main 3c80085; pcbjam cc/main 5407069)"
       ],
       "reproduction": {
         "pristine": {
@@ -83,53 +84,53 @@
       "kicad_editor.js": {
         "sha256": "cf56449774648da0d16f4bd68343e7468e1bbee2ac90fd3a47d19d435d6a0bce",
         "bytes": 494008,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "kicad_editor.wasm": {
-        "sha256": "56d7a89ca01bdeaa0eecfdbcf6c6e5f1300f81ad667403a352132d4164c931a9",
-        "bytes": 65914437,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "sha256": "a6c4c655182062f8384866842373da009d561339dab44f85415f51b35df5e0b1",
+        "bytes": 65914463,
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "wx.js": {
-        "sha256": "42d6b547f9a024f187f1b7812b64a3f76ca322d35393531340cb316ff88da351",
-        "bytes": 79808,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "sha256": "261cfa725433577be46a92d3b965941d98e67e24fcf0485fab99acfa35115e59",
+        "bytes": 80286,
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "wx-dom.js": {
         "sha256": "7edabd5571c9f2fd0ea1acf7005fb3628f2e3cf6b8f430f8e473c328fb042a10",
         "bytes": 68699,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "images.tar.gz": {
-        "sha256": "2de9b1478f5ba41f5802a6ffa1ddf9bf53507483275df25ad94af7ce3c8d18d7",
-        "bytes": 5369700,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "sha256": "953f96eca7a2c1bd4a84e574b7d46c119ad1ec12fd415257c21e4002739bace6",
+        "bytes": 5371838,
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "ngspice_service.js": {
         "sha256": "bbc8828928d97cfe14a6a3f98020fecf02d874b326efcd1cd8c5a47bcfdbd739",
         "bytes": 117051,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "ngspice_service.wasm": {
         "sha256": "11f878dcb08b399b592b21decd6903c479a8627d58140b969cb328781e9fc6e1",
         "bytes": 5666867,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "occ_service.js": {
         "sha256": "8a892cba6e62d82e7ae808d31e5bd33cd2149b7cbfa3aced9129577b849c9630",
         "bytes": 267309,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       },
       "occ_service.wasm": {
-        "sha256": "5e63771d418484d9b0e2a081a181ef14d156e3b9df9602e5e979d606d0e7fea2",
+        "sha256": "5cbe696b5a82fa2ff34559aa38badfe54c083847283c6b73bc10322a37fd0bc2",
         "bytes": 60952857,
-        "source": "ed38ddd233cfcb5f45a4eafbd6315a56b235760d"
+        "source": "540706967ce6cbc0eae66cf3011fb738afecd77b"
       }
     }
   },
   "icons": {
-    "stockArchiveSha256": "2de9b1478f5ba41f5802a6ffa1ddf9bf53507483275df25ad94af7ce3c8d18d7",
-    "repackedSha256": "05a1058ee80103b9bfe4a66a6dc669a0587465e2236cb4b1e594af2a6a3caa76",
+    "stockArchiveSha256": "953f96eca7a2c1bd4a84e574b7d46c119ad1ec12fd415257c21e4002739bace6",
+    "repackedSha256": "240cb632006a664015efd362d410f60a1e14a7273c5dbd61d41b3dfd924523f2",
     "inputs": {
       "theme/icons/src/add_component.svg": "d8d2dfa56f179658a3b2bd458090683161f188ad13d84d89fdb82f1a0f2a12e6",
       "theme/icons/src/add_line.svg": "64db6c023211cd897ea1f3613fcc4d338bf86fbca3086cf832bf3bf25dd516f0",

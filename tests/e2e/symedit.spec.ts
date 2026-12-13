@@ -307,3 +307,49 @@ test('symbol.convert reads a legacy .lib and an Eagle .lbr; ten opens in a row l
   measure('ten opens and takes, heap', heaps.map(mb).join(', '));
   if (heaps[0] != null) expect((heaps[9] as number) - (heaps[2] as number)).toBeLessThanOrEqual(64 * 1048576);
 });
+
+// Engine build T20. The frame's destructor freed a host symbol's screen twice when the symbol
+// was a placed one: KiCad's own branch for a placed symbol freed it and left the frame naming
+// it, and the host block then read it back and freed it again, so every shutdown of such a frame
+// could raise "RuntimeError: table index is out of bounds" out of the engine (it did at every
+// let go on the host's page; where the freed memory had not been used again the second free
+// said nothing, and this test passes on such an engine, so scripts/engine-symframe.test.ts reads the
+// pinned source for the order itself). A symbol of a set never did. The host lets a symbol frame
+// go at every switch to another editor.
+test('letting go of a frame that holds a placed symbol raises no engine error', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const { frame } = await boot(page);
+  // As the host does at every start: the reader's colors (a real switch in a fresh browser), then the symbol.
+  if (frame != null) {
+    const colors = await frame.evaluate(() => {
+      const FS = (window as unknown as { FS: { readFile(p: string, o: { encoding: 'utf8' }): string } }).FS;
+      const p = JSON.parse(FS.readFile('/home/kicad/.config/kicad/kicad/10.0/colors/circuitcenter.json', { encoding: 'utf8' })) as Record<string, Record<string, unknown>>;
+      p.schematic = { ...p.schematic, background: 'rgb(255, 255, 255)' };
+      return p;
+    });
+    await request(page, 'theme.set', { colors }).catch(() => undefined);
+  }
+  expect(await open(page, 'OPAMP2', { mode: 'placed', unit: 2 })).toMatchObject({ mode: 'placed', open: true });
+  // As the host does with an open symbol: it reads it, then takes its text before the frame goes.
+  // (The second free only trapped once the freed screen's memory had been used again.)
+  await request(page, 'view.fit');
+  await state(page);
+  await request(page, 'symedit.symbol.get');
+  await items(page);
+  await request(page, 'symedit.take');
+  expect(await request(page, 'shutdown')).toEqual({});
+  // The unwinding runs the frame's destructor in the tasks after the answer.
+  await page.waitForTimeout(2_000);
+  expect(errors).toEqual([]);
+});
+
+test('letting go of a frame that holds a symbol of a set raises no engine error either', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await boot(page);
+  expect(await open(page, 'OPAMP2')).toMatchObject({ mode: 'library', open: true });
+  expect(await request(page, 'shutdown')).toEqual({});
+  await page.waitForTimeout(2_000);
+  expect(errors).toEqual([]);
+});
