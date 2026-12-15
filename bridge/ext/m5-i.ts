@@ -17,6 +17,7 @@
 // before.
 import { fail, hasAll, isObj, ok, refused, type Answer, type ExtUnit, type ResponderCtx } from './contract';
 import { SHEET_PATH_RE, UUID_RE } from '../symbol';
+import { readActiveTool } from '../hostTool';
 import {
   PNG_SET_MAX, READ_ONLY_KINDS, SHEET_FILE_ERRORS, base64Bytes, parseSchItemGetArgs, parseSchItemSetArgs, readSchItems, readSchItemsDone,
   schItemSetMisfit, type AskedItem, type SchItemRecord, type SchItemsDone,
@@ -26,6 +27,8 @@ import {
 export const SCH_ITEM_EXPORTS = ['kicadSchItemGet', 'kicadSchItemSet', 'kicadHostSchItems', 'kicadCollabBusy'] as const;
 /** What sch.image.place needs: the engine's call and the selection read that shows the picture on the pointer. */
 export const SCH_IMAGE_EXPORTS = ['kicadSchPlaceImage', 'kicadCollabGetSelection'] as const;
+/** KiCad's picture tool: on kicad 006d2d1a the picture hangs in this tool's preview, never in the selection. */
+export const SCH_IMAGE_TOOL = 'eeschema.InteractiveDrawing.placeImage';
 export const SCH_ITEM_CAP = 'schItem';
 export const SCH_IMAGE_CAP = 'schImagePlace';
 export const SCH_ITEM_EVENT = 'ev.schItem';
@@ -275,6 +278,11 @@ export function parseSchImagePlaceArgs(args: unknown): { name: string; bytes: Ui
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 /** The selection's uuids, null when it does not read. */
+function toolOf(mod: Record<string, unknown>): string | null {
+  if (typeof mod.kicadActiveTool !== 'function') return null;
+  try { return readActiveTool((mod.kicadActiveTool as () => unknown)()); } catch { return null; }
+}
+
 function selectionOf(mod: Record<string, unknown>): string[] | null {
   try {
     const v: unknown = JSON.parse(String((mod.kicadCollabGetSelection as () => unknown)()));
@@ -316,6 +324,11 @@ export async function schImagePlace(args: unknown, ctx: ResponderCtx): Promise<A
       const fresh = (selectionOf(mod) ?? []).find((u) => !before.includes(u));
       if (fresh != null) {
         ctx.placeStart(fresh);
+        ctx.log(op, a.bytes.byteLength);
+        return ok();
+      }
+      if (toolOf(mod) === SCH_IMAGE_TOOL) {
+        ctx.placeStartTool(SCH_IMAGE_TOOL);
         ctx.log(op, a.bytes.byteLength);
         return ok();
       }

@@ -14,6 +14,7 @@
 // tool) ends with its Escape.
 import type { KeyPress } from '../src/keys';
 import type { Frame } from '../src/types';
+import { readActiveTool } from './hostTool';
 
 export type PlaceWindow = Pick<ToolWindow, 'Module'> & { console?: Console };
 
@@ -39,6 +40,14 @@ export function selection(w: PlaceWindow): string[] | null {
     const v: unknown = JSON.parse(String(read.call(mod)));
     return Array.isArray(v) && v.every((u) => typeof u === 'string') ? (v as string[]) : null;
   } catch { return null; }
+}
+
+/** The engine's active tool (kicadActiveTool), or null when the export is missing, throws or answers no name. */
+export function activeTool(w: PlaceWindow): string | null {
+  const mod = w.Module as { kicadActiveTool?: () => unknown } | undefined;
+  const read = mod?.kicadActiveTool;
+  if (typeof read !== 'function') return null;
+  try { return readActiveTool(read.call(mod)); } catch { return null; }
 }
 
 /** The engine's own lines about a placement it refused (the apply coroutine's logs). */
@@ -114,7 +123,9 @@ export async function placeBlob(w: PlaceWindow, sexpr: string, opts: { timing: P
  * second Escape that leaves KiCad's placement tool.
  */
 export class PlacementWatch {
-  private current: { uuid: string; depth: number | null; missing: number } | null = null;
+  // A placement is held by its item in the selection (`uuid`), or, for one KiCad keeps out of the
+  // selection while it hangs (a schematic picture, kicad 006d2d1a), by its tool staying active (`tool`).
+  private current: { uuid: string | null; tool: string | null; depth: number | null; missing: number } | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -132,9 +143,24 @@ export class PlacementWatch {
 
   /** A placement hangs off the pointer: `uuid` is its item, read with the undo depth at that moment. */
   start(uuid: string): void {
+    this.begin({ uuid, tool: null });
+  }
+
+  /** A placement hangs off the pointer held by the tool `tool`, its item out of the selection. */
+  startTool(tool: string): void {
+    this.begin({ uuid: null, tool });
+  }
+
+  private begin(by: { uuid: string | null; tool: string | null }): void {
     this.stop();
-    this.current = { uuid, depth: this.opts.depth(), missing: 0 };
+    this.current = { ...by, depth: this.opts.depth(), missing: 0 };
     this.timer = setInterval(() => this.tick(), this.opts.timing.placeWatchMs);
+  }
+
+  /** Whether the placement's holder still holds it: its item in the selection, or its tool active. */
+  private holds(c: { uuid: string | null; tool: string | null }): boolean {
+    if (c.tool != null) return activeTool(this.w) === c.tool;
+    return c.uuid != null && (selection(this.w) ?? []).includes(c.uuid);
   }
 
   stop(): void {
@@ -149,7 +175,7 @@ export class PlacementWatch {
     if (c == null) return false;
     const d = this.opts.depth();
     if (c.depth != null && d != null && d !== c.depth) return false;
-    return (selection(this.w) ?? []).includes(c.uuid);
+    return this.holds(c);
   }
 
   /** One read: the end of a committed placement, or the Escape a canceled schematic placement still needs. */
@@ -158,11 +184,12 @@ export class PlacementWatch {
     if (c == null) return;
     const d = this.opts.depth();
     if (c.depth != null && d != null && d !== c.depth) { this.stop(); return; }
-    if ((selection(this.w) ?? []).includes(c.uuid)) { c.missing = 0; return; }
+    if (this.holds(c)) { c.missing = 0; return; }
     c.missing += 1;
     if (c.missing < 2 || this.opts.blocked()) return;
     this.stop();
-    if (this.opts.frame === 'sch') this.opts.press(ESCAPE);
+    // A tool that let go has ended: no Escape is owed.
+    if (this.opts.frame === 'sch' && c.tool == null) this.opts.press(ESCAPE);
   }
 
   /**
@@ -183,7 +210,17 @@ export class PlacementWatch {
     this.stop();
     this.opts.press(ESCAPE);
     const end = Date.now() + this.opts.timing.placeCancelMs;
-    while ((selection(this.w) ?? []).includes(c.uuid)) {
+    if (c.tool != null) {
+      // KiCad's picture tool drops the picture on the first Escape and stays armed: the second leaves it.
+      await sleep(this.opts.timing.placePollMs);
+      this.opts.press(ESCAPE);
+      while (activeTool(this.w) === c.tool) {
+        if (Date.now() >= end) return false;
+        await sleep(this.opts.timing.placePollMs);
+      }
+      return true;
+    }
+    while (c.uuid != null && (selection(this.w) ?? []).includes(c.uuid)) {
       if (Date.now() >= end) return false;
       await sleep(this.opts.timing.placePollMs);
     }

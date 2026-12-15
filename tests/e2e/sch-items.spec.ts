@@ -301,3 +301,16 @@ test('run 15: sch.image.place hangs a PNG on the pointer; every gated op is busy
   await expect.poll(async () => refusal(page, 'sch.item.get', { items: [{ uuid: ITEMS.label, sheetPath: '' }] }), { timeout: 5_000 }).toBe('ok');
   expect(await placeImage(page, 'bad.png', 'AAAA')).toContain('bad_args: sch.image.place');
 });
+
+test('run 15: after the picture tool asks, sch.image.place takes the chosen picture and a click places it (the page\'s Add a picture card)', async ({ page }) => {
+  const frame = await bootRun15(page, 'schImagePlace');
+  const [x, y] = await pointOf(page, frame, 101.6, 152.4);
+  await askFor(page, async () => { await run(frame, 'eeschema.InteractiveDrawing.placeImage'); await page.mouse.click(x, y + 40); }, 'the picture tool');
+  const d0 = await depth(frame);
+  expect(await placeImage(page, 'logo.png', PNG)).toBe('ok');
+  expect(await refusal(page, 'sch.item.get', { items: [{ uuid: ITEMS.label, sheetPath: '' }] })).toMatch(/^busy: /);
+  const [cx, cy] = await pointOf(page, frame, 101.6, 177.8);
+  await page.mouse.move(cx, cy);
+  await page.mouse.click(cx, cy);
+  await expect.poll(() => depth(frame), { timeout: 5_000 }).toBe(d0 + 1);
+});

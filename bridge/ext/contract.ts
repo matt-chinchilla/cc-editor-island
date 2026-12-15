@@ -103,6 +103,8 @@ export interface ResponderCtx {
    * while it hangs, and a later place cancels it first.
    */
   placeStart(uuid: string): void;
+  /** As placeStart, for a placement KiCad keeps out of the selection: held while `tool` stays the active tool. */
+  placeStartTool(tool: string): void;
   /** Cancels the item hanging off the pointer, if any (place's own first step): false when it could not be canceled. */
   placeCancel(): Promise<boolean>;
   /**

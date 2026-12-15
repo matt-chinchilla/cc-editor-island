@@ -4236,6 +4236,7 @@ export function startResponder(opts: {
     schematicGate: (op, exports) => schematicGate(op, exports),
     documentGate: (op, exports, section) => documentGate(op, exports, section),
     placeStart: (uuid) => { placeWatch?.start(uuid); },
+    placeStartTool: (tool) => { placeWatch?.startTool(tool); },
     placeCancel: async () => (placeWatch == null ? true : placeWatch.cancel()),
     holdMenus: (on) => { menusHeld = Math.max(0, menusHeld + (on ? 1 : -1)); },
     nudgeSelection: () => { selectionFeed?.nudge(); },
